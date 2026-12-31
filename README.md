@@ -21,6 +21,31 @@ persona-scope detection, and a drop-in Python decorator.**
 - **Configuration reference:** [`.env.example`](.env.example)
 - **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
 
+## Architecture
+
+```
+  your RAG app ── @track ─────────────┐
+                                      ▼
+  HTTP ── POST /eval/log, /eval/score ─▶ RAGEvaluator
+                                         retrieval relevance (embeddings)
+                                         groundedness (LLM judge panel, two or more judges)
+                                         faithfulness · persona-scope flags
+                                              │
+                                              ▼  (/eval/score does not persist)
+                                   SQLite, or PostgreSQL via POSTGRES_URL
+                                              │
+                                              ▼
+                                   FastAPI dashboard (api.py)
+```
+
+## Quick Start
+
+```bash
+pip install omnismart-rageval
+rageval init                    # creates ~/.rageval/rageval.db
+rageval serve --port 8003
+```
+
 ## Overview
 
 ```python
@@ -62,14 +87,6 @@ measured accuracy against a hallucination-detection benchmark is in
 
 Based on each project's public documentation as of 2026; feature sets in this space change
 quickly and are worth re-checking independently.
-
-## Quick Start
-
-```bash
-pip install omnismart-rageval
-rageval init                    # creates ~/.rageval/rageval.db
-rageval serve --port 8003
-```
 
 ## Integration
 
@@ -134,6 +151,16 @@ end-to-end paths:
 ```bash
 pytest tests/ -q
 ```
+
+## Limitations
+
+- **The escalation cascade scores 0.817 accuracy**, below the best single judge (0.854) on the
+  three-judge, 240-example HaluEval-QA subset. No aggregation strategy tested on that subset beats
+  the strongest individual judge.
+- The deterministic symbolic judge is weak on its own (0.5625 accuracy).
+- Persona-scope detection is a term-list heuristic with no published precision or recall.
+
+Details: [BENCHMARK.md](BENCHMARK.md) and [RESEARCH.md](RESEARCH.md).
 
 ## Support the project
 
