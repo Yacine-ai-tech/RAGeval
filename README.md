@@ -8,6 +8,52 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-ROC--AUC_0.9191-green?style=flat)](https://rageval.ysiddo-ai-projects.app/benchmarks)
 [![Guide](https://img.shields.io/badge/Docs-User_Guide-blue?style=flat)](https://rageval.ysiddo-ai-projects.app/guide)
 
+Self-hosted observability for RAG: a `@track` decorator, a multi-judge panel and a zero-API-cost symbolic check. Negative results are published next to the positive ones.
+
+## Architecture
+
+```
+  your RAG app ── @track ─────────────┐
+                                      ▼
+  HTTP ── POST /eval/log, /eval/score ─▶ RAGEvaluator
+                                         retrieval relevance (embeddings)
+                                         groundedness (LLM judge panel, two or more judges)
+                                         faithfulness · persona-scope flags
+                                              │
+                                              ▼  (/eval/score does not persist)
+                                   SQLite, or PostgreSQL via POSTGRES_URL
+                                              │
+                                              ▼
+                                   FastAPI dashboard (api.py)
+```
+
+## Verified results
+
+| Measure | Result |
+|---|---|
+| Symbolic + LLM fusion, HaluEval-QA (N=240) | ROC-AUC 0.8709 → 0.9191 |
+| 4-judge consensus (N=200) | 0.860 accuracy, 0.867 F1, 0.902 ROC-AUC |
+| Disagreement SD, errors vs correct | 0.217 vs 0.082 |
+| Best single judge (Gemini 3.5 Flash, N=200) | 0.885, above the panel |
+| Escalation cascade (N=240) | 0.817 |
+
+Method and data: [BENCHMARK.md](BENCHMARK.md) · [RESEARCH.md](RESEARCH.md)
+
+## Quickstart
+
+```bash
+pip install 'omnismart-rageval[server]'
+rageval init
+rageval serve --port 8003
+```
+
+> **Honest limitations and trade-offs**
+> - The panel does not beat its strongest judge on this dataset.
+> - The escalation cascade lowers accuracy to 0.817.
+> - Persona-scope detection is a term-list heuristic with no published precision or recall.
+
+## About and links
+
 **Self-hosted LLMOps observability for RAG pipelines, with multi-judge consensus scoring,
 persona-scope detection, and a drop-in Python decorator.**
 
@@ -20,6 +66,14 @@ persona-scope detection, and a drop-in Python decorator.**
 - **Architecture:** [`ARCHITECTURE.md`](ARCHITECTURE.md) / [Online Architecture](https://rageval.ysiddo-ai-projects.app/architecture)
 - **Configuration reference:** [`.env.example`](.env.example)
 - **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+
+## Setup details
+
+```bash
+pip install omnismart-rageval
+rageval init                    # creates ~/.rageval/rageval.db
+rageval serve --port 8003
+```
 
 ## Overview
 
@@ -62,14 +116,6 @@ measured accuracy against a hallucination-detection benchmark is in
 
 Based on each project's public documentation as of 2026; feature sets in this space change
 quickly and are worth re-checking independently.
-
-## Quick Start
-
-```bash
-pip install omnismart-rageval
-rageval init                    # creates ~/.rageval/rageval.db
-rageval serve --port 8003
-```
 
 ## Integration
 
