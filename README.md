@@ -8,18 +8,7 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-ROC--AUC_0.9191-green?style=flat)](https://rageval.ysiddo-ai-projects.app/benchmarks)
 [![Guide](https://img.shields.io/badge/Docs-User_Guide-blue?style=flat)](https://rageval.ysiddo-ai-projects.app/guide)
 
-**Self-hosted LLMOps observability for RAG pipelines, with multi-judge consensus scoring,
-persona-scope detection, and a drop-in Python decorator.**
-
-`pip install omnismart-rageval`
-
-**Live application:** [rageval.ysiddo-ai-projects.app](https://rageval.ysiddo-ai-projects.app). Score queries and inspect consensus telemetry as it arrives.
-- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://rageval.ysiddo-ai-projects.app/research)
-- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://rageval.ysiddo-ai-projects.app/benchmarks)
-- **User Guide:** [Online User Guide](https://rageval.ysiddo-ai-projects.app/guide)
-- **Architecture:** [`ARCHITECTURE.md`](ARCHITECTURE.md) / [Online Architecture](https://rageval.ysiddo-ai-projects.app/architecture)
-- **Configuration reference:** [`.env.example`](.env.example)
-- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+Self-hosted observability for RAG: a `@track` decorator, a multi-judge panel and a zero-API-cost symbolic check. Negative results are published next to the positive ones.
 
 ## Architecture
 
@@ -38,7 +27,47 @@ persona-scope detection, and a drop-in Python decorator.**
                                    FastAPI dashboard (api.py)
 ```
 
-## Quick Start
+## Verified results
+
+| Measure | Result |
+|---|---|
+| Symbolic + LLM fusion, HaluEval-QA (N=240) | ROC-AUC 0.8709 → 0.9191 |
+| 4-judge consensus (N=200) | 0.860 accuracy, 0.867 F1, 0.902 ROC-AUC |
+| Disagreement SD, errors vs correct | 0.217 vs 0.082 |
+| Best single judge (Gemini 3.5 Flash, N=200) | 0.885, above the panel |
+| Escalation cascade (N=240) | 0.817 |
+
+Method and data: [BENCHMARK.md](BENCHMARK.md) · [RESEARCH.md](RESEARCH.md)
+
+## Quickstart
+
+```bash
+pip install 'omnismart-rageval[server]'
+rageval init
+rageval serve --port 8003
+```
+
+> **Honest limitations and trade-offs**
+> - The panel does not beat its strongest judge on this dataset.
+> - The escalation cascade lowers accuracy to 0.817.
+> - Persona-scope detection is a term-list heuristic with no published precision or recall.
+
+## About and links
+
+**Self-hosted LLMOps observability for RAG pipelines, with multi-judge consensus scoring,
+persona-scope detection, and a drop-in Python decorator.**
+
+`pip install omnismart-rageval`
+
+**Live application:** [rageval.ysiddo-ai-projects.app](https://rageval.ysiddo-ai-projects.app). Score queries and inspect consensus telemetry as it arrives.
+- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://rageval.ysiddo-ai-projects.app/research)
+- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://rageval.ysiddo-ai-projects.app/benchmarks)
+- **User Guide:** [Online User Guide](https://rageval.ysiddo-ai-projects.app/guide)
+- **Architecture:** [`ARCHITECTURE.md`](ARCHITECTURE.md) / [Online Architecture](https://rageval.ysiddo-ai-projects.app/architecture)
+- **Configuration reference:** [`.env.example`](.env.example)
+- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+
+## Setup details
 
 ```bash
 pip install omnismart-rageval
@@ -151,16 +180,6 @@ end-to-end paths:
 ```bash
 pytest tests/ -q
 ```
-
-## Limitations
-
-- **The escalation cascade scores 0.817 accuracy**, below the best single judge (0.854) on the
-  three-judge, 240-example HaluEval-QA subset. No aggregation strategy tested on that subset beats
-  the strongest individual judge.
-- The deterministic symbolic judge is weak on its own (0.5625 accuracy).
-- Persona-scope detection is a term-list heuristic with no published precision or recall.
-
-Details: [BENCHMARK.md](BENCHMARK.md) and [RESEARCH.md](RESEARCH.md).
 
 ## Support the project
 
