@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.4] - 2027-01-01
+
+- Judge and storage fixes for hosted deployments; configuration no longer assumes a provider.
+
 ## [0.2.3] - 2026-10-14
 ### Added
 - Provider key pool: several API keys per provider are discovered from the environment
