@@ -98,13 +98,6 @@ _pg_pool_lock = None
 _initialized = False
 _init_lock = threading.Lock()
 
-def _get_pooler_url(url: str) -> str:
-    """Enforce Neon PgBouncer -pooler endpoint to eliminate TCP/TLS handshake latency."""
-    if not url or "-pooler" in url or "neon.tech" not in url:
-        return url
-    import re
-    return re.sub(r'(@ep-[a-z0-9-]+)(\.[a-z0-9-.]*neon\.tech)', r'\1-pooler\2', url)
-
 def _get_pg_pool():
     global _pg_pool, _pg_pool_lock
     if _pg_pool is not None:
@@ -117,7 +110,7 @@ def _get_pg_pool():
             return _pg_pool
         try:
             import psycopg2.pool
-            pool_url = _get_pooler_url(settings.POSTGRES_URL)
+            pool_url = settings.POSTGRES_URL
             _pg_pool = psycopg2.pool.ThreadedConnectionPool(
                 minconn=0,
                 maxconn=10,
@@ -144,7 +137,7 @@ def _execute(sql: str, params: tuple = (), fetchall: bool = False, is_script: bo
                 conn = pool.getconn()
                 from_pool = True
             else:
-                conn = psycopg2.connect(_get_pooler_url(settings.POSTGRES_URL), connect_timeout=10)
+                conn = psycopg2.connect(settings.POSTGRES_URL, connect_timeout=10)
             cur = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
             if not is_script:
                 sql = sql.replace('?', '%s')
