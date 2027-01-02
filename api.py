@@ -585,7 +585,7 @@ class LogRequest(BaseModel):
     contexts: List[str] = []   # accepted alias for `chunks`
     tokens_used: int = 0
     latency_ms: float = 0.0
-    model: str = "groq/openai/gpt-oss-120b"
+    model: str = _os_early.getenv("LLM_DEFAULT", "groq/openai/gpt-oss-120b")
     persona: Optional[str] = None
     session_id: Optional[str] = None
 
@@ -597,7 +597,7 @@ class ScoreRequest(BaseModel):
     contexts: List[str] = []   # accepted alias for `chunks` (clients use either name)
     tokens_used: int = 0
     latency_ms: float = 0.0
-    model: str = "groq/openai/gpt-oss-120b"
+    model: str = _os_early.getenv("LLM_DEFAULT", "groq/openai/gpt-oss-120b")
     persona: Optional[str] = None
 
 
