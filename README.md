@@ -1,5 +1,7 @@
 # RAGeval
 
+**[Live demo](https://rageval.ysiddo-ai-projects.app)** · **[Project page](https://yacineseybousiddo.me/projects/rageval)** · **[Author](https://yacineseybousiddo.me/about)**
+
 [![CI](https://github.com/Yacine-ai-tech/RAGeval/actions/workflows/ci.yml/badge.svg)](https://github.com/Yacine-ai-tech/RAGeval/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/omnismart-rageval.svg)](https://pypi.org/project/omnismart-rageval/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
